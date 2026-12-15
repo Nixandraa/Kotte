@@ -15,6 +15,7 @@ namespace kotte
         int height,
         std::string_view title,
         const quicktype::Config& config,
+        const Input& input,
         int target_fps)
         : window_{width, height, title, target_fps}
         , camera_{window_.size()}
@@ -26,16 +27,8 @@ namespace kotte
         , spatial_grid_{{
             static_cast<float>(map_.width() * tile_size_),
             static_cast<float>(map_.height() * tile_size_)}, spatial_cell_size_}
-        , config_{ config } {
-        input_.bind(Action::Quit, { KEY_ESCAPE, KEY_Q });
-        input_.bind(Action::Place_bomb, { KEY_SPACE });
-        input_.bind(Action::Restart, { KEY_R });
-        input_.bind(Action::Detonate, { KEY_ENTER });
-        input_.bind(Direction::Move,
-            { KEY_LEFT, KEY_A },
-            { KEY_RIGHT, KEY_D },
-            { KEY_UP, KEY_W },
-            { KEY_DOWN, KEY_S } );
+        , config_{ config }
+        , input_{ input } {
         populate_entities();
         initialize_enemies();
     }
@@ -61,7 +54,6 @@ namespace kotte
         // boundaries visible as the simulation grows.
         begin_frame();
         collect_frame_actions();
-        // ASSIGNMENT REQUIRED FEATURES NO.2
         if (game_state_ == GameState::Playing) {
             update_gameplay(delta_time);
             update_timed_gameplay(delta_time);
@@ -87,17 +79,27 @@ namespace kotte
             request_exit();
         }
 
-        // ASSIGNMENT REQUIRED FEATURES NO.3
-        if (game_state_ != GameState::Playing) {
+        if (game_state_ == GameState::Playing) {
+            if (input_.pressed(Action::Pause)) {
+                game_state_ = GameState::Pause;
+            }
+
+            frame_actions_.place_bomb = input_.pressed(Action::Place_bomb);
+            frame_actions_.remote_detonation = input_.pressed(Action::Detonate);
+            frame_actions_.player_movement_direction = input_.get(Direction::Move);
+        }
+        else if (game_state_ == GameState::Lost || game_state_ == GameState::Won){
             if (input_.pressed(Action::Restart)) {
                 game_restart();
             }
-            return;
+        }
+        else {
+            if (input_.pressed(Action::Pause)) {
+                game_state_ = GameState::Playing;
+            }
         }
 
-        frame_actions_.place_bomb = input_.pressed(Action::Place_bomb);
-        frame_actions_.remote_detonation = input_.pressed(Action::Detonate); // ASSIGNMENT EXTENSIONS NO.13
-        frame_actions_.player_movement_direction = input_.get(Direction::Move);
+
     }
 
     void Application::update_gameplay(float delta_time){
@@ -217,7 +219,6 @@ namespace kotte
     }
     void Application::check_player_enemy_collision()
     {
-        //ASSIGNMENT REQUIRED FEATURES NO.1
         Entity* player_entity = entities_.try_get(player_handle_);
         if (player_entity != nullptr && player_entity->player_health.has_value() && !player_entity->player_health->is_dead()) {
             const Rectangle player_hitbox = entity_collision_bounds(*player_entity);
@@ -238,7 +239,6 @@ namespace kotte
         }
     }
 
-    //ASSIGNMENT EXTENSIONS NO.13
     void Application::remotely_detonate() noexcept
     {
         if (!frame_actions_.remote_detonation) {
@@ -255,7 +255,6 @@ namespace kotte
 
     void Application::collect_player_buff()
     {
-        //ASSIGNMENT REQUIRED FEATURES NO.5
         Entity* player_entity = entities_.try_get(player_handle_);
         if (player_entity != nullptr && player_entity->player_health.has_value() && !player_entity->player_health->is_dead()) {
             const Rectangle player_hitbox = entity_collision_bounds(*player_entity);
@@ -345,8 +344,6 @@ namespace kotte
                 || !has_available_bomb(request.owner)){
                 continue;
             }
-            // ASSIGNMENT EXTENSION NO. 6 
-
             bool is_bomb_already_on_tile = false;
             for (EntityHandle handle : bombs_inventory) {
                 const Entity* bomb = entities_.try_get(handle);
@@ -408,14 +405,13 @@ namespace kotte
                 bool destroyed = entities_.destroy(request.entity);
                 assert(destroyed);
                 (void)destroyed;
-                game_state_ = GameState::Lost; // ASSIGNMENT REQUIRED FEATURES NO.2
+                game_state_ = GameState::Lost; 
             }
             else {
                 if (doomed->kind == EntityKind::enemy) {
                     if (enemies_to_kill_ > 0) {
                         enemies_to_kill_--;
                     }
-                    // ASSIGNMENT EXTENSION NO. 8 
                     Entity* player_entity = entities_.try_get(player_handle_);
                     if (player_entity != nullptr && player_entity->player_health.has_value()) {
                         player_entity->player_health->count_enemy_kills();
@@ -434,7 +430,6 @@ namespace kotte
             return !entities_.contains(handle);
         });
 
-        // ASSIGNMENT REQUIRED FEATURES NO.2
         if (game_state_ == GameState::Playing && enemies_to_kill_ <= 0) {
             game_state_ = GameState::Won;
         }
@@ -609,7 +604,6 @@ namespace kotte
                 ? RenderLayer::ground
                 : RenderLayer::world;
 
-            // ASSIGNMENT EXTENSION NO. 8  
             Color color = entity_color(visible_candidate->kind);
             if (visible_candidate->kind == EntityKind::player
                 && visible_candidate->player_health.has_value()
@@ -695,7 +689,6 @@ namespace kotte
 
         DrawText("move: WASD/arrows | bomb: Space | quit: Q/Escape | detonate: Enter | restart: R", 10, window_.height() - 30, 20, LIGHTGRAY);
 
-        // ASSIGNMENT REQUIRED FEATURES NO.2
         Color info_color = PURPLE;
 
         switch (game_state_) {
@@ -735,7 +728,6 @@ namespace kotte
         player_handle_ = entities_.create(player_entity);
         spatial_grid_.insert(player_handle_, entity_world_bounds(player_entity));
 
-        // ASSIGNMENT REQUIRED FEATURES NO.5
         const Vector2 buff_position{
             static_cast<float>(4 * tile_size_ + tile_size_ / 2),
             static_cast<float>(2 * tile_size_ + tile_size_ / 2)
@@ -770,7 +762,6 @@ namespace kotte
                 }
             }
         }
-        // ASSIGNMENT EXTENSION NO. 6 !!!
         for (auto i = 0; i < player_max_bombs_; i++) {
             const Entity bomb{
                 .kind = EntityKind::bomb,
@@ -852,7 +843,7 @@ namespace kotte
         case EntityKind::bomb: size = {22.0f, 22.0f}; break;
         case EntityKind::crate: size = {36.0f, 48.0f}; break;
         case EntityKind::enemy: size = {28.0f, 30.0f}; break;
-        case EntityKind::buff: size = {22.0f, 22.0f}; break; // ASSIGNMENT REQUIRED FEATURES NO.5
+        case EntityKind::buff: size = {22.0f, 22.0f}; break; 
         }
 
         const Vector2 top_left = entity.world_position - Vector2{size.x / 2.0f, size.y};
@@ -869,7 +860,7 @@ namespace kotte
         case EntityKind::bomb: size = {18.0f, 12.0f}; break;
         case EntityKind::crate: size = {32.0f, 32.0f}; break;
         case EntityKind::enemy: size = {24.0f, 14.0f}; break;
-        case EntityKind::buff: size = {18.0f, 12.0f}; break;// ASSIGNMENT REQUIRED FEATURES NO.5
+        case EntityKind::buff: size = {18.0f, 12.0f}; break;
         }
 
         const Vector2 top_left = entity.world_position - Vector2{size.x / 2.0f, size.y};
@@ -922,7 +913,6 @@ namespace kotte
                 continue;
             }
 
-            // ASSIGNMENT REQUIRED FEATURES NO.4
             // Narrow phase: exact-test the remaining solid candidate.
             ++collision_diagnostics_.exact_tests;
             if(CheckCollisionRecs(proposed_collision_bounds, entity_collision_bounds(*candidate))){
@@ -980,7 +970,6 @@ namespace kotte
         return static_cast<CardinalDirection>(new_value);
     }
     
-    //ASSIGNMENT EXTENSIONS NO.6
     bool Application::has_available_bomb(EntityHandle owner) const noexcept {
         return std::ranges::any_of(bombs_inventory, [this, owner](EntityHandle bomb_handle) {
             const Entity* bomb = entities_.try_get(bomb_handle);

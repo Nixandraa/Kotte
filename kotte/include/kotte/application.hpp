@@ -41,6 +41,7 @@ namespace kotte
             int window_height,
             std::string_view title,
             const quicktype::Config& config,
+            const Input& input,
             int target_fps = 0);
 
         Application(const Application&) = delete;
@@ -50,16 +51,16 @@ namespace kotte
         void request_exit() noexcept;
 
     private:
-        // ASSIGNMENT REQUIRED FEATURES NO.2
         enum class GameState {
             Playing,
+            Pause,
             Won,
             Lost
         };
         struct FrameActions final {
             Vector2 player_movement_direction{};
             bool place_bomb = false;
-            bool remote_detonation = false; // ASSIGNMENT EXTENSIONS NO.13
+            bool remote_detonation = false; 
         };
 
         struct PlaceBombRequest final {
@@ -112,7 +113,7 @@ namespace kotte
         void render();
         void populate_entities();
         void initialize_enemies();
-        void game_restart(); // ASSIGNMENT REQUIRED FEATURES NO.3
+        void game_restart(); 
         [[nodiscard]] Entity& entity(EntityHandle handle) noexcept;
         [[nodiscard]] const Entity& entity(EntityHandle handle) const noexcept;
         [[nodiscard]] Entity& player() noexcept;
@@ -129,13 +130,13 @@ namespace kotte
         [[nodiscard]] static Vector2 tile_centre(int column, int row) noexcept;
         [[nodiscard]] static Color entity_color(EntityKind kind) noexcept;
         [[nodiscard]] static float entity_roundness(EntityKind kind) noexcept;
-        [[nodiscard]] bool has_available_bomb(EntityHandle owner) const noexcept; // ASSIGNMENT EXTENSION NO. 6 
-        void check_player_enemy_collision(); // ASSIGNMENT REQUIRED FEATURES NO.1
-        void remotely_detonate() noexcept; // ASSIGNMENT EXTENSION NO.13
-        void collect_player_buff(); // ASSIGNMENT REQUIRED FEATURES NO.5
-        int enemies_to_kill_ = player_win_objective;// ASSIGNMENT REQUIRED FEATURES NO.2
-        static constexpr int player_win_objective = 5; // ASSIGNMENT REQUIRED FEATURES NO.2
-        static constexpr int player_max_bombs_ = 5; // ASSIGNMENT EXTENSION NO. 6
+        [[nodiscard]] bool has_available_bomb(EntityHandle owner) const noexcept; 
+        void check_player_enemy_collision(); 
+        void remotely_detonate() noexcept; 
+        void collect_player_buff();
+        int enemies_to_kill_ = player_win_objective;
+        static constexpr int player_win_objective = 1; 
+        static constexpr int player_max_bombs_ = 5; 
         static constexpr int tile_size_ = 40;
         static constexpr int spatial_cell_tiles_ = 8;
         static constexpr float spatial_cell_size_ = tile_size_ * spatial_cell_tiles_;
@@ -143,8 +144,8 @@ namespace kotte
         static constexpr float enemy_speed_ = 80.0f;
         static constexpr float bomb_fuse_seconds_ = 2.0f;
         std::uint8_t bomb_blast_range_ = 3;
-        static constexpr std::uint8_t max_bomb_blast_range_ = 6; // ASSIGNMENT REQUIRED FEATURES NO.5
-        static constexpr std::uint8_t min_bomb_blast_range_ = 3; // ASSIGNMENT REQUIRED FEATURES NO.5
+        static constexpr std::uint8_t max_bomb_blast_range_ = 6; 
+        static constexpr std::uint8_t min_bomb_blast_range_ = 3; 
         static constexpr float blast_effect_seconds_ = 0.35f;
         static constexpr Color background_color_{0x11, 0x22, 0x33, 0xff};
         static constexpr Color floor_colors_[3]{
@@ -165,12 +166,12 @@ namespace kotte
         Random random_;
         TileMap map_;
         EntityStore entities_;
-        GameState game_state_ = GameState::Playing; // ASSIGNMENT REQUIRED FEATURES NO.2
+        GameState game_state_ = GameState::Playing; 
         std::vector<EntityHandle> enemy_handles_;
         SpatialGrid spatial_grid_;
         Renderer renderer_;
         FrameActions frame_actions_;
-        std::array<EntityHandle, player_max_bombs_> bombs_inventory{}; // ASSIGNMENT EXTENSION NO. 6 !!!
+        std::array<EntityHandle, player_max_bombs_> bombs_inventory{}; 
         std::vector<PlaceBombRequest> place_bomb_requests_;
         std::vector<BombDetonated> bomb_detonated_facts_;
         std::vector<DestroyEntityRequest> destroy_entity_requests_;

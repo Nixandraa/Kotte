@@ -10,7 +10,8 @@ namespace kotte {
         Quit,
         Place_bomb,
         Restart,
-        Detonate
+        Detonate,
+        Pause
     };
 
     enum class Direction {

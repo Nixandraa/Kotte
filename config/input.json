@@ -1,0 +1,17 @@
+{
+  "actions": {
+    "Quit": [ "KEY_ESCAPE" ],
+    "Place_bomb": [ "KEY_SPACE" ],
+    "Restart": [ "KEY_R" ],
+    "Detonate": [ "KEY_ENTER", "KEY_E" ],
+    "Pause": ["KEY_P"]
+  },
+  "directions": {
+    "Move": {
+      "up": [ "KEY_W", "KEY_UP" ],
+      "down": [ "KEY_S", "KEY_DOWN" ],
+      "left": [ "KEY_A", "KEY_LEFT" ],
+      "right": [ "KEY_D", "KEY_RIGHT" ]
+    }
+  }
+}
