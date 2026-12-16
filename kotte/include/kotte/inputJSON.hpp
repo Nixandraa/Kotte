@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "kotte/nlohmann/json.hpp"
+#include <nlohmann/json.hpp>
 
 #include <optional>
 #include <stdexcept>

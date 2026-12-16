@@ -1,8 +1,8 @@
 #define MAGIC_ENUM_RANGE_MAX 350
 
 #include "kotte/application.hpp"
-#include <kotte/nlohmann/json.hpp>
-#include <kotte/magic_enum/magic_enum.hpp>
+#include <nlohmann/json.hpp>
+#include <magic_enum/magic_enum.hpp>
 #include "kotte/config.hpp"
 #include "kotte/inputJSON.hpp"
 #include <raylib.h>

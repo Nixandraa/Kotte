@@ -92,5 +92,8 @@
     <ClInclude Include="include\kotte\inputJSON.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\kotte\level.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
